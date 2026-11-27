@@ -1,0 +1,16 @@
+# Local configuration
+config/config.php
+
+# Uploaded user files (keep directory placeholders)
+uploads/photos/*
+!uploads/photos/.gitkeep
+uploads/deliverables/*
+!uploads/deliverables/.gitkeep
+
+# Tooling, editors, OS, and logs
+CLAUDE.md
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
