@@ -8,6 +8,7 @@ $pdo = db();
 $taskId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $task = null;
 
+// Get the task and NGO details together for the header and location card.
 if ($taskId > 0) {
     $stmt = $pdo->prepare(
         'SELECT t.*, u.name AS ngo_name, u.status AS ngo_status, np.org_name, np.location
@@ -35,6 +36,7 @@ $isOwner = $task
     && (int) $viewer['id'] === (int) $task['ngo_id'];
 
 if ($task) {
+    // These records belong to this task, so the ID comes from the fetched task row.
     $skillStmt = $pdo->prepare(
         'SELECT s.name
          FROM task_skills ts
@@ -55,6 +57,7 @@ if ($task) {
     $commentStmt->execute([':id' => $task['id']]);
     $comments = $commentStmt->fetchAll();
 
+    // Show a student the state of their own application, if one exists.
     if ($viewer && $viewer['role'] === 'student') {
         $applicationStmt = $pdo->prepare(
             'SELECT status FROM applications
@@ -204,6 +207,7 @@ $location = $task ? ($task['location'] ?: 'Location not specified') : '';
                     <?php elseif ($viewer && $viewer['role'] === 'student' && $application): ?>
                         <button class="btn btn-gold" type="button" disabled><?= e($application === 'pending' ? 'Applied' : ucfirst((string) $application)) ?></button>
                     <?php elseif ($task['status'] === 'open' && $viewer && $viewer['role'] === 'student' && $viewer['status'] === 'active'): ?>
+                        <!-- Application saving and validation belong to the applications module. -->
                         <form class="apply-form" method="post" action="<?= e(base_url('applications/apply.php?task_id=' . (int) $task['id'])) ?>">
                             <?= csrf_field() ?>
                             <input type="hidden" name="task_id" value="<?= e((string) $task['id']) ?>">

@@ -18,6 +18,7 @@ if (!$commentId) {
     exit('Invalid comment.');
 }
 $pdo = db();
+// Load the comment's real author and task before checking delete permission.
 $find = $pdo->prepare('SELECT id, task_id, user_id FROM comments WHERE id = :id');
 $find->execute([':id' => $commentId]);
 $comment = $find->fetch();

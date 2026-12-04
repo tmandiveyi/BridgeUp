@@ -17,6 +17,7 @@ if (!$taskId) {
     http_response_code(400);
     exit('Invalid task.');
 }
+// The owner and open-status rules are part of the update itself, not just the page UI.
 $stmt = db()->prepare("UPDATE tasks SET status = 'cancelled' WHERE id = :id AND ngo_id = :ngo_id AND status = 'open'");
 $stmt->execute([':id' => $taskId, ':ngo_id' => (int) $user['id']]);
 if ($stmt->rowCount() !== 1) {

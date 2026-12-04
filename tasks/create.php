@@ -9,6 +9,7 @@ if (($user['status'] ?? '') !== 'active') {
     abort_403('Only active NGO accounts can post tasks.');
 }
 $pdo = db();
+// Use the skills already in the database so submitted tasks reference valid skill IDs.
 $skillStmt = $pdo->prepare('SELECT id, name FROM skills ORDER BY name');
 $skillStmt->execute();
 $skills = $skillStmt->fetchAll();
@@ -23,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim((string) ($_POST['description'] ?? ''));
     $hoursInput = (string) ($_POST['hours'] ?? '');
     $hours = $hoursInput;
+    // Ignore malformed IDs and remove repeated selections before checking them.
     foreach ((array) ($_POST['skills'] ?? []) as $skillId) {
         if (filter_var($skillId, FILTER_VALIDATE_INT) !== false && (int) $skillId > 0) {
             $selectedSkills[] = (int) $skillId;
@@ -45,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!$errors) {
         try {
+            // Save the task and its skill links together so they cannot get out of sync.
             $pdo->beginTransaction();
             $insert = $pdo->prepare("INSERT INTO tasks (ngo_id, title, description, hours, status) VALUES (:ngo_id, :title, :description, :hours, 'open')");
             $insert->execute([':ngo_id' => (int) $user['id'], ':title' => $title, ':description' => $description, ':hours' => (int) $hours]);
