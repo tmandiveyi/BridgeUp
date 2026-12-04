@@ -203,8 +203,16 @@ $location = $task ? ($task['location'] ?: 'Location not specified') : '';
                         <a class="btn btn-gold" href="<?= e(base_url('deliverables/upload.php?task_id=' . (int) $task['id'])) ?>">Upload work →</a>
                     <?php elseif ($viewer && $viewer['role'] === 'student' && $application): ?>
                         <button class="btn btn-gold" type="button" disabled><?= e($application === 'pending' ? 'Applied' : ucfirst((string) $application)) ?></button>
-                    <?php elseif ($task['status'] === 'open' && (!$viewer || $viewer['role'] === 'student')): ?>
-                        <a class="btn btn-gold" href="<?= e(base_url('applications/apply.php?task_id=' . (int) $task['id'])) ?>">Apply for this task →</a>
+                    <?php elseif ($task['status'] === 'open' && $viewer && $viewer['role'] === 'student' && $viewer['status'] === 'active'): ?>
+                        <form class="apply-form" method="post" action="<?= e(base_url('applications/apply.php?task_id=' . (int) $task['id'])) ?>">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="task_id" value="<?= e((string) $task['id']) ?>">
+                            <label for="application-message">Message (optional)</label>
+                            <textarea id="application-message" name="message" rows="4"></textarea>
+                            <button class="btn btn-gold" type="submit">Apply for this task →</button>
+                        </form>
+                    <?php elseif ($task['status'] === 'open' && !$viewer): ?>
+                        <a class="btn btn-gold" href="<?= e(base_url('auth/login.php')) ?>">Log in to apply →</a>
                     <?php else: ?>
                         <span class="status status-<?= e($task['status']) ?>"><?= e($statusLabel) ?></span>
                     <?php endif; ?>
