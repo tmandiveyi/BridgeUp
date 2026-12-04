@@ -1,105 +1,139 @@
-<?php
-/**
- * Authentication and authorization stubs.
- *
- * NOTE: STUBS ONLY — Jacklyn replaces these implementations when building auth/.
- */
 
-/**
- * Returns the currently logged-in user array or null if guest.
- * Expected keys: id, role, name, email, status, photo.
- */
+<?php
+
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/helpers.php';
+
+// Start a secure session if one does not exist.
+if (session_status() === PHP_SESSION_NONE) {
+    session_start([
+        'use_strict_mode' => 1,
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'Lax',
+        'cookie_secure' => !empty($_SERVER['HTTPS'])
+            && $_SERVER['HTTPS'] !== 'off'
+    ]);
+}
+
+// Return the currently logged-in user.
 function current_user(): ?array
 {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
-
-    if (empty($_SESSION['user']) || !is_array($_SESSION['user'])) {
+    if (empty($_SESSION['user_id'])) {
         return null;
     }
 
-    return [
-        'id'     => $_SESSION['user']['id'] ?? null,
-        'role'   => $_SESSION['user']['role'] ?? null,
-        'name'   => $_SESSION['user']['name'] ?? '',
-        'email'  => $_SESSION['user']['email'] ?? '',
-        'status' => $_SESSION['user']['status'] ?? 'active',
-        'photo'  => $_SESSION['user']['photo'] ?? null,
-    ];
-}
+    $stmt = db()->prepare(
+        'SELECT id, role, name, email, status, photo
+         FROM users
+         WHERE id = ?'
+    );
 
-/**
- * Requires an authenticated user; redirects guests to the login page.
- * Jacklyn replaces/expands this if active-status checks are added here.
- */
-function require_login(): void
-{
-    if (current_user() === null) {
-        flash('warning', 'Please log in to continue.');
-        redirect('auth/login.php');
+    $stmt->execute([$_SESSION['user_id']]);
+
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$user || $user['status'] !== 'active') {
+        unset($_SESSION['user_id']);
+        return null;
     }
+
+    return $user;
 }
 
-/**
- * Requires a specific role ('student', 'ngo', or 'admin').
- * Redirects guests to login and aborts with 403 if the role does not match.
- */
-function require_role(string $role): void
+// Protect pages from unauthenticated users.
+function require_login(): array
 {
-    require_login();
-
     $user = current_user();
-    if (($user['role'] ?? '') !== $role) {
-        abort_403('This page is restricted to ' . $role . ' accounts.');
+
+    if (!$user) {
+        flash('error', 'Please log in to continue.');
+        redirect('auth/login.php');
+        exit;
     }
+
+    return $user;
 }
 
-/**
- * Logs a user in by ID.
- * STUB ONLY — Jacklyn replaces this with a database lookup and session regeneration.
- */
-function login_user(int $id): void
+// Restrict pages to a specific user role.
+function require_role(string $role): array
 {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
+    $user = require_login();
+
+    if ($user['role'] !== $role) {
+        http_response_code(403);
+        exit('Access denied. You do not have permission to access this page.');
+    }
+
+    return $user;
+}
+
+// Create an authenticated session.
+function login_user(array $user): void
+{
+    if ($user['status'] !== 'active') {
+        throw new RuntimeException('Account is not active.');
     }
 
     session_regenerate_id(true);
 
-    // TODO (Jacklyn): Replace stub with a PDO query for user $id and store real user fields.
-    $_SESSION['user'] = [
-        'id'     => $id,
-        'role'   => 'student',
-        'name'   => 'Stub User',
-        'email'  => '',
-        'status' => 'active',
-        'photo'  => null,
-    ];
+    $_SESSION = [];
+    $_SESSION['user_id'] = (int) $user['id'];
 }
 
-/**
- * Logs out the current user.
- * STUB ONLY — Jacklyn may expand session cleanup as needed.
- */
+// Destroy the authenticated session.
 function logout_user(): void
 {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            $params['secure'],
+            $params['httponly']
+        );
     }
 
-    unset($_SESSION['user']);
-    session_regenerate_id(true);
+    session_destroy();
 }
 
-/**
- * Returns the URL for a user's profile photo or the default SVG avatar.
- * STUB ONLY — Jacklyn updates this once photo serving/uploads are implemented.
- */
-function photo_url($user): string
+// Redirect users to the appropriate dashboard.
+function redirect_to_dashboard(array $user): void
 {
-    if (is_array($user) && !empty($user['photo'])) {
-        return base_url('uploads/photos/' . ltrim((string) $user['photo'], '/'));
+    switch ($user['role']) {
+        case 'student':
+            redirect('dashboard/student.php');
+            break;
+
+        case 'ngo':
+            redirect('dashboard/ngo.php');
+            break;
+
+        case 'admin':
+            redirect('admin/index.php');
+            break;
+
+        default:
+            redirect('index.php');
+    }
+
+    exit;
+}
+
+// Return the user's profile photo or default avatar.
+function photo_url(array $user): string
+{
+    $photo = $user['photo'] ?? '';
+
+    if (is_string($photo) && $photo !== '') {
+        return base_url(
+            'uploads/photos/' . rawurlencode(basename($photo))
+        );
     }
 
     return base_url('assets/img/default-avatar.svg');
