@@ -3,6 +3,7 @@
 -- Run once after the main seed file; task-specific location is shown from ngo_profiles.location.
 USE bridgeup;
 
+-- These NGO IDs and skill names match the sample rows in seed.sql.
 INSERT INTO tasks (ngo_id, title, description, hours, status) VALUES
 (2, 'Prepare a donor update report', 'Turn our latest programme notes and activity figures into a clear one-page update for supporters.', 5, 'open'),
 (3, 'Design a tree planting event poster', 'Create a print-ready event poster and a square social graphic using our supplied copy and photos.', 4, 'open'),
@@ -15,6 +16,7 @@ INSERT INTO tasks (ngo_id, title, description, hours, status) VALUES
 (2, 'Review website accessibility basics', 'Check key pages for heading order, image descriptions, keyboard use and readable colour contrast.', 7, 'open'),
 (3, 'Map community outreach contacts', 'Organise existing school and community group contacts into a searchable outreach list.', 4, 'open');
 
+-- Match each sample task to skills by name so the seed does not depend on skill IDs.
 INSERT INTO task_skills (task_id, skill_id)
 SELECT t.id, s.id
 FROM (

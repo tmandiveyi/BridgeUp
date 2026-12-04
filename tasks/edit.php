@@ -19,6 +19,7 @@ if (!$task) {
     http_response_code(404);
     exit('Task not found.');
 }
+// Check ownership and status on the server, even if the edit form is hidden.
 if ((int) $task['ngo_id'] !== (int) $user['id']) abort_403('You can only edit tasks posted by your NGO.');
 if ($task['status'] !== 'open') abort_403('Only open tasks can be edited.');
 $skillListStmt = $pdo->prepare('SELECT id, name FROM skills ORDER BY name');
@@ -36,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim((string) ($_POST['title'] ?? ''));
     $description = trim((string) ($_POST['description'] ?? ''));
     $hours = (string) ($_POST['hours'] ?? '');
+    // Keep only valid, unique skill IDs from the submitted checkboxes.
     $selectedSkills = [];
     foreach ((array) ($_POST['skills'] ?? []) as $skillId) {
         if (filter_var($skillId, FILTER_VALIDATE_INT) !== false && (int) $skillId > 0) {
@@ -59,10 +61,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!$errors) {
         try {
+            // Update the task and replace its skill links in one transaction.
             $pdo->beginTransaction();
             $update = $pdo->prepare("UPDATE tasks SET title = :title, description = :description, hours = :hours WHERE id = :id AND ngo_id = :ngo_id AND status = 'open'");
             $update->execute([':title' => $title, ':description' => $description, ':hours' => (int) $hours, ':id' => $taskId, ':ngo_id' => (int) $user['id']]);
             if ($update->rowCount() === 0) {
+                // No changed values can also mean rowCount is zero, so confirm it is still editable.
                 $verify = $pdo->prepare("SELECT id FROM tasks WHERE id = :id AND ngo_id = :ngo_id AND status = 'open'");
                 $verify->execute([':id' => $taskId, ':ngo_id' => (int) $user['id']]);
                 if (!$verify->fetchColumn()) throw new RuntimeException('Task is no longer editable.');

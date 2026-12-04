@@ -5,6 +5,7 @@ require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/auth.php';
 
 $pdo = db();
+// Read filters from the URL so people can bookmark or share a search.
 $query = trim((string) ($_GET['q'] ?? ''));
 $skillId = filter_input(INPUT_GET, 'skill', FILTER_VALIDATE_INT) ?: 0;
 $minHours = filter_input(INPUT_GET, 'min_hours', FILTER_VALIDATE_INT);
@@ -18,6 +19,9 @@ $filtersOpen = $skillId || $minHours || $maxHours || $status;
 $skillListStmt = $pdo->prepare('SELECT id, name FROM skills ORDER BY name');
 $skillListStmt->execute();
 $skills = $skillListStmt->fetchAll();
+
+// Build the WHERE clause only from filters the visitor supplied.
+// Search words and filter values stay in bound parameters below.
 $conditions = $status === 'cancelled' ? [] : ["t.status <> 'cancelled'"];
 $params = [];
 if ($query !== '') {
@@ -43,12 +47,16 @@ if ($status !== '') {
 }
 $where = implode(' AND ', $conditions);
 $from = ' FROM tasks t JOIN users u ON u.id = t.ngo_id LEFT JOIN ngo_profiles np ON np.user_id = u.id';
+
+// Count matching tasks first so we can keep the page number within range.
 $countStmt = $pdo->prepare('SELECT COUNT(*)' . $from . ' WHERE ' . $where);
 $countStmt->execute($params);
 $total = (int) $countStmt->fetchColumn();
 $pages = max(1, (int) ceil($total / $perPage));
 $page = min($page, $pages);
 $offset = ($page - 1) * $perPage;
+
+// Fetch this page and its skills in one query; bind the page limits as integers.
 $sql = 'SELECT t.id, t.title, t.description, t.hours, t.status, t.created_at, u.name AS ngo_name, COALESCE(np.org_name, u.name) AS org_name, np.location, GROUP_CONCAT(DISTINCT s.name ORDER BY s.name) AS skill_names'
     . $from . ' LEFT JOIN task_skills ts ON ts.task_id = t.id LEFT JOIN skills s ON s.id = ts.skill_id WHERE ' . $where
     . ' GROUP BY t.id ORDER BY t.created_at DESC, t.id DESC LIMIT :limit OFFSET :offset';

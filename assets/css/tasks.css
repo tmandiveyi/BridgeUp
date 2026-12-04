@@ -457,6 +457,7 @@ body:has(.tasks-page) .page-main {
 }
 
 .action-card .apply-form textarea {
+    /* Give the optional application message room to write without crowding the card. */
     width: 100%;
     min-height: 96px;
     margin-bottom: 12px;

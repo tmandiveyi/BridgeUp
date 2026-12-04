@@ -18,6 +18,7 @@ if (!$taskId) {
     http_response_code(400);
     exit('Invalid task.');
 }
+// Confirm the task exists before adding a comment to it.
 $pdo = db();
 $taskCheck = $pdo->prepare('SELECT id FROM tasks WHERE id = :id');
 $taskCheck->execute([':id' => $taskId]);
@@ -29,6 +30,7 @@ if (preg_match('/^.{1,1000}$/us', $body) !== 1) {
     flash('error', 'Write a comment of 1 to 1,000 characters.');
     redirect('tasks/view.php?id=' . $taskId . '#comments-heading');
 }
+// Store the signed-in user's ID from the session, never a submitted author ID.
 $insert = $pdo->prepare('INSERT INTO comments (task_id, user_id, body) VALUES (:task_id, :user_id, :body)');
 $insert->execute([':task_id' => $taskId, ':user_id' => (int) $user['id'], ':body' => $body]);
 flash('success', 'Your comment has been posted.');
