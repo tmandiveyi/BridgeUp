@@ -1,6 +1,6 @@
 <?php
 /**
- * Apply to an open task (student only).
+ * Submit an application for an open task (student only).
  */
 
 require_once __DIR__ . '/../includes/db.php';
@@ -9,14 +9,64 @@ require_once __DIR__ . '/../includes/auth.php';
 
 require_role('student');
 
-$page_title = 'Apply for Task';
-require __DIR__ . '/../includes/header.php';
-?>
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Method not allowed.');
+}
 
-<section class="card">
-    <h1>Apply for Task</h1>
-    <p class="todo-notice">TODO (owner: Serge)</p>
-    <p class="muted">Stub for students to submit an application message for an open task.</p>
-</section>
+csrf_check();
 
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+$user = current_user();
+if (($user['status'] ?? '') !== 'active') {
+    abort_403('Only active students can apply for tasks.');
+}
+
+$queryTaskId = filter_input(INPUT_GET, 'task_id', FILTER_VALIDATE_INT);
+$postedTaskId = filter_input(INPUT_POST, 'task_id', FILTER_VALIDATE_INT);
+if (!$queryTaskId || !$postedTaskId || $queryTaskId !== $postedTaskId) {
+    http_response_code(400);
+    exit('Invalid task.');
+}
+
+$message = trim((string) ($_POST['message'] ?? ''));
+$pdo = db();
+
+$taskStmt = $pdo->prepare('SELECT id, status FROM tasks WHERE id = :id');
+$taskStmt->execute([':id' => $queryTaskId]);
+$task = $taskStmt->fetch();
+
+if (!$task) {
+    http_response_code(404);
+    exit('Task not found.');
+}
+
+if ($task['status'] !== 'open') {
+    flash('error', 'This task is no longer open for applications.');
+    redirect('tasks/view.php?id=' . $queryTaskId);
+}
+
+$existingStmt = $pdo->prepare(
+    'SELECT id FROM applications WHERE task_id = :task_id AND student_id = :student_id'
+);
+$existingStmt->execute([
+    ':task_id' => $queryTaskId,
+    ':student_id' => (int) $user['id'],
+]);
+
+if ($existingStmt->fetchColumn()) {
+    flash('warning', 'You have already applied for this task.');
+    redirect('tasks/view.php?id=' . $queryTaskId);
+}
+
+$insertStmt = $pdo->prepare(
+    'INSERT INTO applications (task_id, student_id, message) VALUES (:task_id, :student_id, :message)'
+);
+$insertStmt->execute([
+    ':task_id' => $queryTaskId,
+    ':student_id' => (int) $user['id'],
+    ':message' => $message === '' ? null : $message,
+]);
+
+flash('success', 'Your application has been submitted.');
+redirect('tasks/view.php?id=' . $queryTaskId);
