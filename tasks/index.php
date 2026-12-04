@@ -11,11 +11,10 @@ $minHours = filter_input(INPUT_GET, 'min_hours', FILTER_VALIDATE_INT);
 $maxHours = filter_input(INPUT_GET, 'max_hours', FILTER_VALIDATE_INT);
 $status = (string) ($_GET['status'] ?? '');
 $allowedStatuses = ['open', 'assigned', 'submitted', 'completed', 'cancelled'];
-if (!in_array($status, $allowedStatuses, true)) {
-    $status = '';
-}
+if (!in_array($status, $allowedStatuses, true)) $status = '';
 $page = max(1, (int) (filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?: 1));
 $perPage = 10;
+$filtersOpen = $skillId || $minHours || $maxHours || $status;
 $skillListStmt = $pdo->prepare('SELECT id, name FROM skills ORDER BY name');
 $skillListStmt->execute();
 $skills = $skillListStmt->fetchAll();
@@ -65,31 +64,119 @@ $page_title = 'Browse tasks';
 $page_css = 'tasks.css';
 $include_tasks_js = true;
 require __DIR__ . '/../includes/header.php';
-function task_status_label(string $value): string
-{
-    return ucfirst($value);
-}
 ?>
 <div class="tasks-page" data-task-browser>
-    <header class="page-head"><div><p class="eyebrow">Skills-based volunteering</p><h1>Find a task that fits your skills</h1><p>Make a meaningful contribution in 2–10 hours, from wherever you are.</p></div></header>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Skills-based volunteering</p>
+            <h1>Find a task that fits your skills</h1>
+            <p>Make a meaningful contribution in 2–10 hours, from wherever you are.</p>
+        </div>
+    </header>
+
     <form id="task-search-form" class="task-toolbar" method="get" action="<?= e(base_url('tasks/index.php')) ?>" role="search" data-task-search-form>
-        <label class="search-box"><span class="task-icon" aria-hidden="true">⌕</span><span class="sr-only">Search tasks</span><input type="search" name="q" value="<?= e($query) ?>" placeholder="Search by task, skill or NGO"></label>
-        <button class="btn btn-outline" type="button" data-filter-toggle aria-expanded="<?= $skillId || $minHours || $maxHours || $status ? 'true' : 'false' ?>" aria-controls="task-filters">Filters</button>
+        <label class="search-box">
+            <span class="task-icon" aria-hidden="true">⌕</span>
+            <span class="sr-only">Search tasks</span>
+            <input type="search" name="q" value="<?= e($query) ?>" placeholder="Search by task, skill or NGO">
+        </label>
+        <button class="btn btn-outline" type="button" data-filter-toggle aria-expanded="<?= $filtersOpen ? 'true' : 'false' ?>" aria-controls="task-filters">Filters</button>
         <button class="btn btn-gold" type="submit">Search</button>
     </form>
-    <div class="filter-panel" id="task-filters" data-filter-panel <?= $skillId || $minHours || $maxHours || $status ? '' : 'hidden' ?>>
-        <div class="field"><label for="skill-filter">Skill</label><select id="skill-filter" name="skill" form="task-search-form"><option value="">All skills</option><?php foreach ($skills as $skill): ?><option value="<?= e((string) $skill['id']) ?>"<?= $skillId === (int) $skill['id'] ? ' selected' : '' ?>><?= e($skill['name']) ?></option><?php endforeach; ?></select></div>
-        <div class="field"><label for="min-hours">Minimum hours</label><select id="min-hours" name="min_hours" form="task-search-form"><option value="">Any</option><?php for ($i = 2; $i <= 10; $i++): ?><option value="<?= $i ?>"<?= $minHours === $i ? ' selected' : '' ?>><?= $i ?>+</option><?php endfor; ?></select></div>
-        <div class="field"><label for="max-hours">Maximum hours</label><select id="max-hours" name="max_hours" form="task-search-form"><option value="">Any</option><?php for ($i = 2; $i <= 10; $i++): ?><option value="<?= $i ?>"<?= $maxHours === $i ? ' selected' : '' ?>>Up to <?= $i ?></option><?php endfor; ?></select></div>
-        <div class="field"><label for="status-filter">Status</label><select id="status-filter" name="status" form="task-search-form"><option value="">Any status</option><?php foreach (['open', 'assigned', 'submitted', 'completed', 'cancelled'] as $option): ?><option value="<?= e($option) ?>"<?= $status === $option ? ' selected' : '' ?>><?= e(task_status_label($option)) ?></option><?php endforeach; ?></select></div>
-        <button class="btn btn-outline" type="submit" form="task-search-form">Apply filters</button><a class="text-link" href="<?= e(base_url('tasks/index.php')) ?>">Clear all</a>
+
+    <div class="filter-panel" id="task-filters" data-filter-panel <?= $filtersOpen ? '' : 'hidden' ?>>
+        <div class="field">
+            <label for="skill-filter">Skill</label>
+            <select id="skill-filter" name="skill" form="task-search-form">
+                <option value="">All skills</option>
+                <?php foreach ($skills as $skill): ?>
+                    <option value="<?= e((string) $skill['id']) ?>"<?= $skillId === (int) $skill['id'] ? ' selected' : '' ?>><?= e($skill['name']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="field">
+            <label for="min-hours">Minimum hours</label>
+            <select id="min-hours" name="min_hours" form="task-search-form">
+                <option value="">Any</option>
+                <?php for ($hours = 2; $hours <= 10; $hours++): ?>
+                    <option value="<?= $hours ?>"<?= $minHours === $hours ? ' selected' : '' ?>><?= $hours ?>+</option>
+                <?php endfor; ?>
+            </select>
+        </div>
+        <div class="field">
+            <label for="max-hours">Maximum hours</label>
+            <select id="max-hours" name="max_hours" form="task-search-form">
+                <option value="">Any</option>
+                <?php for ($hours = 2; $hours <= 10; $hours++): ?>
+                    <option value="<?= $hours ?>"<?= $maxHours === $hours ? ' selected' : '' ?>>Up to <?= $hours ?></option>
+                <?php endfor; ?>
+            </select>
+        </div>
+        <div class="field">
+            <label for="status-filter">Status</label>
+            <select id="status-filter" name="status" form="task-search-form">
+                <option value="">Any status</option>
+                <?php foreach ($allowedStatuses as $option): ?>
+                    <option value="<?= e($option) ?>"<?= $status === $option ? ' selected' : '' ?>><?= e(ucfirst($option)) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <button class="btn btn-outline" type="submit" form="task-search-form">Apply filters</button>
+        <a class="text-link" href="<?= e(base_url('tasks/index.php')) ?>">Clear all</a>
     </div>
-    <div class="results-meta"><b><?= e((string) $total) ?> <?= $total === 1 ? 'opportunity' : 'opportunities' ?></b><span>Sorted by newest</span></div>
-    <?php if ($tasks): ?><div class="task-grid">
-        <?php foreach ($tasks as $task): $taskUrl = base_url('tasks/view.php?id=' . (int) $task['id']); $taskSkills = $task['skill_names'] ? explode(',', $task['skill_names']) : []; ?>
-            <article class="task-card"><div class="task-card-top"><div class="ngo-icon" aria-hidden="true">▦</div><span class="status status-<?= e($task['status']) ?>"><?= e(task_status_label($task['status'])) ?></span></div><div><h2><a href="<?= e($taskUrl) ?>"><?= e($task['title']) ?></a></h2><p class="ngo-name"><?= e($task['org_name']) ?></p></div><p class="task-desc"><?= e($task['description']) ?></p><div class="tag-row"><?php foreach ($taskSkills as $taskSkill): ?><span class="tag"><?= e($taskSkill) ?></span><?php endforeach; ?></div><div class="task-card-foot"><span><?= e((string) $task['hours']) ?> hours</span><span><?= e($task['location'] ?: 'Location not specified') ?></span><a href="<?= e($taskUrl) ?>" aria-label="View <?= e($task['title']) ?>">→</a></div></article>
-        <?php endforeach; ?>
-    </div><?php else: ?><div class="empty-state"><h2>No tasks found</h2><p>Try a different search or clear your filters.</p><a class="btn btn-outline" href="<?= e(base_url('tasks/index.php')) ?>">Clear search</a></div><?php endif; ?>
-    <?php if ($pages > 1): ?><nav class="pagination" aria-label="Task pages"><?php for ($n = 1; $n <= $pages; $n++): $paramsForPage = $_GET; $paramsForPage['page'] = $n; ?><a class="<?= $n === $page ? 'current' : '' ?>" <?= $n === $page ? 'aria-current="page"' : '' ?> href="<?= e(base_url('tasks/index.php?' . http_build_query($paramsForPage))) ?>"><?= e((string) $n) ?></a><?php endfor; ?></nav><?php endif; ?>
+    <div class="results-meta">
+        <b><?= e((string) $total) ?> <?= $total === 1 ? 'opportunity' : 'opportunities' ?></b>
+        <span>Sorted by newest</span>
+    </div>
+
+    <?php if ($tasks): ?>
+        <div class="task-grid">
+            <?php foreach ($tasks as $task): ?>
+                <?php
+                $taskUrl = base_url('tasks/view.php?id=' . (int) $task['id']);
+                $taskSkills = $task['skill_names'] ? explode(',', $task['skill_names']) : [];
+                ?>
+                <article class="task-card">
+                    <div class="task-card-top">
+                        <div class="ngo-icon" aria-hidden="true">▦</div>
+                        <span class="status status-<?= e($task['status']) ?>"><?= e(ucfirst($task['status'])) ?></span>
+                    </div>
+                    <div>
+                        <h2><a href="<?= e($taskUrl) ?>"><?= e($task['title']) ?></a></h2>
+                        <p class="ngo-name"><?= e($task['org_name']) ?></p>
+                    </div>
+                    <p class="task-desc"><?= e($task['description']) ?></p>
+                    <div class="tag-row">
+                        <?php foreach ($taskSkills as $taskSkill): ?>
+                            <span class="tag"><?= e($taskSkill) ?></span>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="task-card-foot">
+                        <span><?= e((string) $task['hours']) ?> hours</span>
+                        <span><?= e($task['location'] ?: 'Location not specified') ?></span>
+                        <a href="<?= e($taskUrl) ?>" aria-label="View <?= e($task['title']) ?>">→</a>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
+        <div class="empty-state">
+            <h2>No tasks found</h2>
+            <p>Try a different search or clear your filters.</p>
+            <a class="btn btn-outline" href="<?= e(base_url('tasks/index.php')) ?>">Clear search</a>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($pages > 1): ?>
+        <nav class="pagination" aria-label="Task pages">
+            <?php for ($number = 1; $number <= $pages; $number++): ?>
+                <?php
+                $pageParams = $_GET;
+                $pageParams['page'] = $number;
+                ?>
+                <a class="<?= $number === $page ? 'current' : '' ?>" <?= $number === $page ? 'aria-current="page"' : '' ?> href="<?= e(base_url('tasks/index.php?' . http_build_query($pageParams))) ?>"><?= e((string) $number) ?></a>
+            <?php endfor; ?>
+        </nav>
+    <?php endif; ?>
 </div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

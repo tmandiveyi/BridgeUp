@@ -7,12 +7,18 @@ require_role('ngo');
 $user = current_user();
 if (($user['status'] ?? '') !== 'active') abort_403('Only active NGO accounts can edit tasks.');
 $taskId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: filter_input(INPUT_POST, 'task_id', FILTER_VALIDATE_INT);
-if (!$taskId) { http_response_code(404); exit('Task not found.'); }
+if (!$taskId) {
+    http_response_code(404);
+    exit('Task not found.');
+}
 $pdo = db();
 $stmt = $pdo->prepare('SELECT * FROM tasks WHERE id = :id');
 $stmt->execute([':id' => $taskId]);
 $task = $stmt->fetch();
-if (!$task) { http_response_code(404); exit('Task not found.'); }
+if (!$task) {
+    http_response_code(404);
+    exit('Task not found.');
+}
 if ((int) $task['ngo_id'] !== (int) $user['id']) abort_403('You can only edit tasks posted by your NGO.');
 if ($task['status'] !== 'open') abort_403('Only open tasks can be edited.');
 $skillListStmt = $pdo->prepare('SELECT id, name FROM skills ORDER BY name');
@@ -30,12 +36,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim((string) ($_POST['title'] ?? ''));
     $description = trim((string) ($_POST['description'] ?? ''));
     $hours = (string) ($_POST['hours'] ?? '');
-    $selectedSkills = array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['skills'] ?? [])), static fn($id) => $id > 0)));
-    if (preg_match('/^.{1,180}$/us', $title) !== 1) $errors[] = 'Enter a task title up to 180 characters.';
-    if ($description === '') $errors[] = 'Enter a description for the task.';
-    if (!preg_match('/^(?:[2-9]|10)$/', $hours)) $errors[] = 'Estimated hours must be a whole number from 2 to 10.';
+    $selectedSkills = [];
+    foreach ((array) ($_POST['skills'] ?? []) as $skillId) {
+        if (filter_var($skillId, FILTER_VALIDATE_INT) !== false && (int) $skillId > 0) {
+            $selectedSkills[] = (int) $skillId;
+        }
+    }
+    $selectedSkills = array_values(array_unique($selectedSkills));
+
+    if (preg_match('/^.{1,180}$/us', $title) !== 1) {
+        $errors[] = 'Enter a task title up to 180 characters.';
+    }
+    if ($description === '') {
+        $errors[] = 'Enter a description for the task.';
+    }
+    if (!preg_match('/^(?:[2-9]|10)$/', $hours)) {
+        $errors[] = 'Estimated hours must be a whole number from 2 to 10.';
+    }
     $validIds = array_map('intval', array_column($skills, 'id'));
-    if (!$selectedSkills || array_diff($selectedSkills, $validIds)) $errors[] = 'Choose at least one available skill.';
+    if (!$selectedSkills || array_diff($selectedSkills, $validIds)) {
+        $errors[] = 'Choose at least one available skill.';
+    }
     if (!$errors) {
         try {
             $pdo->beginTransaction();
@@ -49,7 +70,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $delete = $pdo->prepare('DELETE FROM task_skills WHERE task_id = :id');
             $delete->execute([':id' => $taskId]);
             $attach = $pdo->prepare('INSERT INTO task_skills (task_id, skill_id) VALUES (:task_id, :skill_id)');
-            foreach ($selectedSkills as $skillId) $attach->execute([':task_id' => $taskId, ':skill_id' => $skillId]);
+            foreach ($selectedSkills as $skillId) {
+                $attach->execute([':task_id' => $taskId, ':skill_id' => $skillId]);
+            }
             $pdo->commit();
             flash('success', 'Your task has been updated.');
             redirect('tasks/view.php?id=' . $taskId);
@@ -63,14 +86,49 @@ $page_title = 'Edit task';
 $page_css = 'tasks.css';
 require __DIR__ . '/../includes/header.php';
 ?>
-<div class="tasks-page tasks-narrow"><header class="page-head"><div><p class="eyebrow">NGO workspace</p><h1>Edit task</h1><p>Update the scope while this task is still open.</p></div></header>
-    <?php foreach ($errors as $error): ?><div class="flash flash-error" role="alert"><?= e($error) ?></div><?php endforeach; ?>
-    <form class="form-card" method="post" action="<?= e(base_url('tasks/edit.php?id=' . $taskId)) ?>"><?= csrf_field() ?><input type="hidden" name="task_id" value="<?= e((string) $taskId) ?>">
-        <div class="field"><label for="task-title">Task title *</label><input id="task-title" name="title" maxlength="180" required value="<?= e($title) ?>"></div>
-        <div class="field"><label for="task-description">Description *</label><textarea id="task-description" name="description" rows="5" required><?= e($description) ?></textarea></div>
-        <div class="field"><label for="task-hours">Estimated hours *</label><input id="task-hours" name="hours" type="number" min="2" max="10" step="1" required value="<?= e($hours) ?>"></div>
-        <fieldset class="field"><legend>Skills *</legend><div class="check-grid"><?php foreach ($skills as $skill): ?><label><input type="checkbox" name="skills[]" value="<?= e((string) $skill['id']) ?>"<?= in_array((int) $skill['id'], $selectedSkills, true) ? ' checked' : '' ?>><span><?= e($skill['name']) ?></span></label><?php endforeach; ?></div></fieldset>
-        <div class="button-row"><a class="btn btn-outline" href="<?= e(base_url('tasks/view.php?id=' . $taskId)) ?>">Cancel</a><button class="btn btn-gold" type="submit">Save changes</button></div>
+<div class="tasks-page tasks-narrow">
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">NGO workspace</p>
+            <h1>Edit task</h1>
+            <p>Update the scope while this task is still open.</p>
+        </div>
+    </header>
+
+    <?php foreach ($errors as $error): ?>
+        <div class="flash flash-error" role="alert"><?= e($error) ?></div>
+    <?php endforeach; ?>
+
+    <form class="form-card" method="post" action="<?= e(base_url('tasks/edit.php?id=' . $taskId)) ?>">
+        <?= csrf_field() ?>
+        <input type="hidden" name="task_id" value="<?= e((string) $taskId) ?>">
+        <div class="field">
+            <label for="task-title">Task title *</label>
+            <input id="task-title" name="title" maxlength="180" required value="<?= e($title) ?>">
+        </div>
+        <div class="field">
+            <label for="task-description">Description *</label>
+            <textarea id="task-description" name="description" rows="5" required><?= e($description) ?></textarea>
+        </div>
+        <div class="field">
+            <label for="task-hours">Estimated hours *</label>
+            <input id="task-hours" name="hours" type="number" min="2" max="10" step="1" required value="<?= e($hours) ?>">
+        </div>
+        <fieldset class="field">
+            <legend>Skills *</legend>
+            <div class="check-grid">
+                <?php foreach ($skills as $skill): ?>
+                    <label>
+                        <input type="checkbox" name="skills[]" value="<?= e((string) $skill['id']) ?>"<?= in_array((int) $skill['id'], $selectedSkills, true) ? ' checked' : '' ?>>
+                        <span><?= e($skill['name']) ?></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </fieldset>
+        <div class="button-row">
+            <a class="btn btn-outline" href="<?= e(base_url('tasks/view.php?id=' . $taskId)) ?>">Cancel</a>
+            <button class="btn btn-gold" type="submit">Save changes</button>
+        </div>
     </form>
 </div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

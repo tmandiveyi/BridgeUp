@@ -16,32 +16,23 @@ INSERT INTO tasks (ngo_id, title, description, hours, status) VALUES
 (3, 'Map community outreach contacts', 'Organise existing school and community group contacts into a searchable outreach list.', 4, 'open');
 
 INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Writing' WHERE t.title = 'Prepare a donor update report';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Research' WHERE t.title = 'Prepare a donor update report';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Graphic design' WHERE t.title = 'Design a tree planting event poster';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Social media' WHERE t.title = 'Design a tree planting event poster';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Spreadsheets' WHERE t.title = 'Clean up our volunteer spreadsheet';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Data entry' WHERE t.title = 'Clean up our volunteer spreadsheet';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Web development' WHERE t.title = 'Build a simple programme landing page';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Writing' WHERE t.title = 'Plan social media posts for reading club';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Social media' WHERE t.title = 'Plan social media posts for reading club';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Research' WHERE t.title = 'Research local tree nursery partners';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Data entry' WHERE t.title = 'Enter book drive attendance data';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Graphic design' WHERE t.title = 'Create climate education graphics';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Web development' WHERE t.title = 'Review website accessibility basics';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Research' WHERE t.title = 'Review website accessibility basics';
-INSERT INTO task_skills (task_id, skill_id)
-SELECT t.id, s.id FROM tasks t JOIN skills s ON s.name = 'Data entry' WHERE t.title = 'Map community outreach contacts';
+SELECT t.id, s.id
+FROM (
+    SELECT 'Prepare a donor update report' AS task_title, 'Writing' AS skill_name
+    UNION ALL SELECT 'Prepare a donor update report', 'Research'
+    UNION ALL SELECT 'Design a tree planting event poster', 'Graphic design'
+    UNION ALL SELECT 'Design a tree planting event poster', 'Social media'
+    UNION ALL SELECT 'Clean up our volunteer spreadsheet', 'Spreadsheets'
+    UNION ALL SELECT 'Clean up our volunteer spreadsheet', 'Data entry'
+    UNION ALL SELECT 'Build a simple programme landing page', 'Web development'
+    UNION ALL SELECT 'Plan social media posts for reading club', 'Writing'
+    UNION ALL SELECT 'Plan social media posts for reading club', 'Social media'
+    UNION ALL SELECT 'Research local tree nursery partners', 'Research'
+    UNION ALL SELECT 'Enter book drive attendance data', 'Data entry'
+    UNION ALL SELECT 'Create climate education graphics', 'Graphic design'
+    UNION ALL SELECT 'Review website accessibility basics', 'Web development'
+    UNION ALL SELECT 'Review website accessibility basics', 'Research'
+    UNION ALL SELECT 'Map community outreach contacts', 'Data entry'
+) AS task_skills_to_add
+JOIN tasks t ON t.title = task_skills_to_add.task_title
+JOIN skills s ON s.name = task_skills_to_add.skill_name;
