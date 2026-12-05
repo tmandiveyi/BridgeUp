@@ -1,1 +1,763 @@
-/* Module stylesheet placeholder for auth/ pages (owner: Jacklyn). */
+
+/* ==========================================
+   BRIDGEUP - AUTHENTICATION STYLESHEET
+   Student and NGO Registration & Login
+   ========================================== */
+
+/* 1. Figma Colour Palette */
+
+:root {
+    --auth-navy: #0C2059;
+    --auth-gold: #FAB001;
+    --auth-gold-hover: #E5A000;
+    --auth-bg: #F4F5FC;
+    --auth-white: #FFFFFF;
+    --auth-selected: #F1F5FD;
+    --auth-muted: #626B7A;
+    --auth-border: #DCE0E8;
+    --auth-success: #299764;
+    --auth-error: #B42318;
+
+    /* Override shared colours on authentication pages */
+    --color-primary: #0C2059;
+    --color-primary-dark: #081641;
+    --color-accent: #FAB001;
+    --color-bg: #F4F5FC;
+}
+
+/* 2. General Page Styling */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--auth-bg);
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--auth-navy);
+}
+
+.page-main {
+    width: 100%;
+    max-width: 1400px;
+    padding: 40px 30px;
+}
+
+/* ==========================================
+   3. NAVIGATION BAR
+   ========================================== */
+
+.site-header {
+    background-color: var(--auth-navy);
+    border-bottom: none;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(12, 32, 89, 0.08);
+}
+
+.header-inner {
+    max-width: 1400px;
+    min-height: 85px;
+    padding: 18px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* BridgeUp brand */
+
+.site-header .brand {
+    color: var(--auth-white);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+}
+
+.site-header .brand:hover {
+    color: var(--auth-gold);
+}
+
+/* Navigation links */
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.site-nav a,
+.site-nav .nav-link-btn {
+    color: var(--auth-white);
+    font-size: 16px;
+    font-weight: 600;
+    padding: 10px 8px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.site-nav a:hover,
+.site-nav .nav-link-btn:hover {
+    color: var(--auth-gold);
+    background-color: transparent;
+}
+
+/* Register navigation button */
+
+.site-nav .nav-cta {
+    background-color: var(--auth-gold);
+    color: var(--auth-navy);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.site-nav .nav-cta:hover {
+    background-color: var(--auth-gold-hover);
+    color: var(--auth-navy);
+}
+
+/* ==========================================
+   4. REGISTRATION PAGE LAYOUT
+   ========================================== */
+
+.register-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr)
+                           minmax(0, 1.15fr);
+    align-items: center;
+    gap: 55px;
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 35px 0;
+}
+
+.register-layout > * {
+    min-width: 0;
+}
+
+/* Left introduction section */
+
+.register-intro {
+    padding: 20px 10px;
+}
+
+.auth-eyebrow {
+    display: inline-block;
+    color: var(--auth-navy);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    margin-bottom: 15px;
+}
+
+.register-intro h1 {
+    color: var(--auth-navy);
+    font-size: clamp(36px, 4vw, 58px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    margin: 15px 0 25px;
+}
+
+.register-intro > p {
+    color: var(--auth-muted);
+    font-size: 18px;
+    line-height: 1.85;
+    margin-bottom: 25px;
+}
+
+/* Benefits */
+
+.auth-benefits {
+    margin-top: 30px;
+}
+
+.auth-benefits p {
+    color: var(--auth-navy);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin: 14px 0;
+}
+
+/* ==========================================
+   5. REGISTRATION CARD
+   ========================================== */
+
+.register-card {
+    width: 100%;
+    min-width: 0;
+    background-color: var(--auth-white);
+    border: 1px solid var(--auth-border);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 12px 40px rgba(12, 32, 89, 0.07);
+}
+
+.register-card h2 {
+    color: var(--auth-navy);
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.3;
+    margin: 28px 0 8px;
+}
+
+.auth-muted {
+    color: var(--auth-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+/* ==========================================
+   6. STUDENT AND NGO ACCOUNT SELECTION
+   ========================================== */
+
+.role-selection {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr)
+                           minmax(0, 1fr);
+    gap: 14px;
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.role-selection legend {
+    color: var(--auth-navy);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.role-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 100px;
+    padding: 18px 14px;
+    border: 2px solid var(--auth-border);
+    border-radius: 12px;
+    background-color: var(--auth-white);
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.role-option:hover {
+    border-color: var(--auth-navy);
+    background-color: var(--auth-selected);
+}
+
+/* Selected account type */
+
+.role-option:has(input:checked) {
+    border-color: var(--auth-navy);
+    background-color: var(--auth-selected);
+}
+
+.role-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: var(--auth-navy);
+    cursor: pointer;
+}
+
+.role-option span {
+    min-width: 0;
+}
+
+.role-option strong {
+    display: block;
+    color: var(--auth-navy);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.role-option small {
+    display: block;
+    color: var(--auth-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ==========================================
+   7. REGISTRATION FORM FIELDS
+   ========================================== */
+
+.auth-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr)
+                           minmax(0, 1fr);
+    gap: 18px;
+}
+
+.auth-field {
+    min-width: 0;
+    margin-bottom: 20px;
+}
+
+.auth-field label {
+    display: block;
+    color: var(--auth-navy);
+    font-size: 14px;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+
+.auth-field input,
+.auth-field select,
+.auth-field textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 13px 14px;
+    border: 1px solid var(--auth-border);
+    border-radius: 9px;
+    background-color: var(--auth-white);
+    color: var(--auth-navy);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.auth-field input::placeholder,
+.auth-field textarea::placeholder {
+    color: #9298A3;
+    font-weight: 400;
+}
+
+.auth-field input:hover,
+.auth-field select:hover,
+.auth-field textarea:hover {
+    border-color: #AAB4C8;
+}
+
+.auth-field input:focus,
+.auth-field select:focus,
+.auth-field textarea:focus {
+    border-color: var(--auth-navy);
+    box-shadow: 0 0 0 3px rgba(12, 32, 89, 0.10);
+}
+
+.auth-field textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Ensure inactive registration fields stay hidden */
+
+[hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   8. SUBMIT BUTTON
+   ========================================== */
+
+.auth-submit {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    padding: 14px 20px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--auth-gold);
+    color: var(--auth-navy);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 750;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.auth-submit:hover {
+    background-color: var(--auth-gold-hover);
+    box-shadow: 0 4px 12px rgba(250, 176, 1, 0.25);
+}
+
+.auth-submit:active {
+    transform: translateY(1px);
+}
+
+.auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Keyboard accessibility */
+
+.auth-submit:focus-visible,
+.role-option:focus-within,
+.site-nav a:focus-visible {
+    outline: 3px solid var(--auth-success);
+    outline-offset: 3px;
+}
+
+/* ==========================================
+   9. LOGIN AND REGISTRATION LINKS
+   ========================================== */
+
+.auth-bottom {
+    color: var(--auth-muted);
+    font-size: 14px;
+    text-align: center;
+    line-height: 1.6;
+    margin-top: 24px;
+    margin-bottom: 0;
+}
+
+.auth-bottom a {
+    color: var(--auth-navy);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-bottom a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================
+   10. VALIDATION AND STATUS MESSAGES
+   ========================================== */
+
+.auth-errors {
+    background-color: #FFF1F1;
+    color: var(--auth-error);
+    border: 1px solid #F4B8B8;
+    border-left: 4px solid var(--auth-error);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 22px;
+}
+
+.auth-errors p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 5px 0;
+}
+
+.auth-success {
+    background-color: #E7F7EE;
+    color: #176B43;
+    border: 1px solid #B9E5CD;
+    border-left: 4px solid var(--auth-success);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+}
+
+/* NGO approval notice */
+
+.approval-notice {
+    background-color: #FFF8DF;
+    color: #795900;
+    border: 1px solid #F5DF9C;
+    border-radius: 9px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+}
+
+/* ==========================================
+   11. LOGIN PAGE STYLING
+   ========================================== */
+
+.login-layout {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 65vh;
+    padding: 30px 0;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 550px;
+    padding: 40px;
+    background-color: var(--auth-white);
+    border: 1px solid var(--auth-border);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(12, 32, 89, 0.08);
+}
+
+.login-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background-color: var(--auth-navy);
+    color: var(--auth-white);
+    font-size: 30px;
+}
+
+.login-card h1 {
+    color: var(--auth-navy);
+    font-size: 36px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.login-description {
+    color: var(--auth-muted);
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-card .auth-field {
+    margin-bottom: 22px;
+}
+
+.login-card .auth-submit {
+    margin-top: 25px;
+}
+
+.forgot-password {
+    display: block;
+    text-align: right;
+    color: var(--auth-navy);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.forgot-password:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================
+   12. FOOTER
+   ========================================== */
+
+.site-footer {
+    background-color: var(--auth-white);
+    border-top: 1px solid var(--auth-border);
+    color: var(--auth-muted);
+    padding: 22px 0;
+    font-size: 14px;
+}
+
+.site-footer a {
+    color: var(--auth-navy);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-footer a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================
+   13. RESPONSIVE DESIGN - TABLETS
+   ========================================== */
+
+@media (max-width: 1000px) {
+
+    .register-layout {
+        gap: 30px;
+    }
+
+    .register-card {
+        padding: 25px;
+    }
+
+    .register-intro h1 {
+        font-size: 42px;
+    }
+
+    .site-nav {
+        gap: 10px;
+    }
+
+    .site-nav a {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 850px) {
+
+    .register-layout {
+        grid-template-columns: 1fr;
+        max-width: 650px;
+        gap: 25px;
+        padding: 10px 0;
+    }
+
+    .register-intro {
+        padding: 10px 0;
+    }
+
+    .register-intro h1 {
+        font-size: 42px;
+    }
+
+    .register-intro > p {
+        font-size: 16px;
+    }
+
+    .header-inner {
+        padding: 15px 20px;
+    }
+
+    .page-main {
+        padding: 25px 20px;
+    }
+}
+
+/* ==========================================
+   14. RESPONSIVE DESIGN - MOBILE PHONES
+   ========================================== */
+
+@media (max-width: 520px) {
+
+    .page-main {
+        padding: 20px 15px;
+    }
+
+    .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .site-header .brand {
+        font-size: 25px;
+    }
+
+    .site-nav {
+        width: 100%;
+        gap: 6px;
+    }
+
+    .site-nav a {
+        font-size: 13px;
+        padding: 8px 6px;
+    }
+
+    .site-nav .nav-cta {
+        padding: 8px 14px;
+    }
+
+    .register-intro h1 {
+        font-size: 35px;
+        letter-spacing: -0.8px;
+    }
+
+    .register-intro > p {
+        font-size: 15px;
+    }
+
+    .register-card {
+        padding: 22px 18px;
+        border-radius: 15px;
+    }
+
+    .register-card h2 {
+        font-size: 23px;
+    }
+
+    .auth-form-grid,
+    .role-selection {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .role-option {
+        min-height: 80px;
+    }
+
+    .auth-field input,
+    .auth-field select,
+    .auth-field textarea {
+        font-size: 16px;
+    }
+
+    .login-layout {
+        padding: 15px 0;
+    }
+
+    .login-card {
+        padding: 28px 20px;
+    }
+
+    .login-card h1 {
+        font-size: 29px;
+    }
+
+    .auth-submit {
+        font-size: 15px;
+    }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+
+
+/* Password visibility toggle */
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    padding-right: 75px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--auth-navy);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 8px;
+}
+
+.password-toggle:hover {
+    color: var(--auth-navy);
+    background: var(--auth-selected);
+    border-radius: 5px;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--auth-navy);
+    border-radius: 4px;
+}
