@@ -29,7 +29,9 @@ if (!empty($page_css)) {
 <body>
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="<?= e(base_url('index.php')) ?>">BridgeUp</a>
+        <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="BridgeUp home">
+            <img class="brand-logo" src="<?= e(base_url('assets/images/bridgeup-logo.png')) ?>" alt="BridgeUp — Where Student Skills Meet Community Needs" width="88" height="58">
+        </a>
         <nav class="site-nav" aria-label="Main navigation">
             <?php if ($user === null): ?>
                 <a href="<?= e(base_url('index.php')) ?>">Home</a>

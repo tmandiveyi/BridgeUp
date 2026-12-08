@@ -78,6 +78,7 @@ require __DIR__ . '/includes/header.php';
         </div>
 
         <aside class="featured-task" aria-label="Featured volunteer task">
+            <img class="featured-image" src="<?= e(base_url('assets/images/digital-learning.jpg')) ?>" alt="Students and volunteers learning together in a community classroom">
             <div class="featured-task-topline">
                 <span class="featured-label">A chance to contribute</span>
                 <?php if ($featuredTask !== null): ?>
@@ -152,6 +153,27 @@ require __DIR__ . '/includes/header.php';
                 <h3>Get your record</h3>
                 <p>Once the NGO confirms the work, students receive a verified volunteer record.</p>
             </article>
+        </div>
+    </section>
+
+    <section class="home-community" aria-labelledby="community-title">
+        <div class="home-section-heading">
+            <p class="home-eyebrow">Local people, shared progress</p>
+            <h2 id="community-title">Skills make a difference in every community.</h2>
+        </div>
+        <div class="community-gallery">
+            <figure>
+                <img src="<?= e(base_url('assets/images/community-partners.jpg')) ?>" alt="A local organisation meeting with community members">
+                <figcaption>Working side by side</figcaption>
+            </figure>
+            <figure>
+                <img src="<?= e(base_url('assets/images/tree-planting.jpg')) ?>" alt="Young volunteers planting a tree together">
+                <figcaption>Building a greener future</figcaption>
+            </figure>
+            <figure>
+                <img src="<?= e(base_url('assets/images/community-health.jpg')) ?>" alt="Community health workers supporting a family">
+                <figcaption>Supporting healthier communities</figcaption>
+            </figure>
         </div>
     </section>
 

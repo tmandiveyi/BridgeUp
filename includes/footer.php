@@ -8,7 +8,7 @@
 <footer class="site-footer">
     <div class="container footer-inner">
         <span>&copy; <?= e(date('Y')) ?> BridgeUp &mdash; Ashesi University Web Technologies Project</span>
-        <a href="<?= e(base_url('about.php')) ?>">About &amp; SDGs</a>
+        <span class="footer-tagline">Student skills. Community impact.</span>
     </div>
 </footer>
 <?php if (!empty($include_tasks_js)): ?>

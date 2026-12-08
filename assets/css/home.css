@@ -97,10 +97,7 @@ body {
 }
 
 .home-hero h1 span {
-    text-decoration: underline;
-    text-decoration-color: #f9b000;
-    text-decoration-thickness: 0.12em;
-    text-underline-offset: 0.12em;
+    color: #f0a900;
 }
 
 .home-intro {
@@ -175,6 +172,15 @@ body {
     border-radius: 14px;
     background: #ffffff;
     box-shadow: 0 18px 48px rgba(11, 32, 88, 0.1);
+}
+
+.featured-image {
+    display: block;
+    width: 100%;
+    height: 190px;
+    margin: 0 0 1.25rem;
+    border-radius: 10px;
+    object-fit: cover;
 }
 
 .featured-task::before {
@@ -344,6 +350,39 @@ body {
     padding: 4rem 0 3.5rem;
 }
 
+.home-community {
+    padding: 0 0 3.5rem;
+}
+
+.community-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.community-gallery figure {
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid #e1e5ef;
+    border-radius: 13px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(11, 32, 88, 0.07);
+}
+
+.community-gallery img {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.community-gallery figcaption {
+    padding: 0.9rem 1rem;
+    color: #0b2058;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
 .home-section-heading {
     margin-bottom: 1.5rem;
 }
@@ -420,15 +459,6 @@ body {
     color: #0b2058;
 }
 
-.site-footer {
-    background: #ffffff;
-    border-top-color: #e5e8f0;
-}
-
-.site-footer a {
-    color: #0b2058;
-}
-
 @media (max-width: 760px) {
     .home-hero {
         grid-template-columns: 1fr;
@@ -446,6 +476,10 @@ body {
     }
 
     .home-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .community-gallery {
         grid-template-columns: 1fr;
     }
 

@@ -1,0 +1,228 @@
+.about-page {
+    --about-navy: #0b2058;
+    --about-gold: #f9b000;
+    --about-muted: #5b6475;
+    width: min(100% - 2rem, 1120px);
+    margin: 0 auto;
+    padding: 2.5rem 0 4rem;
+}
+
+.about-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(320px, 1.1fr);
+    gap: clamp(2rem, 6vw, 4.5rem);
+    align-items: center;
+    padding: 1rem 0 3.5rem;
+}
+
+.about-hero-copy h1,
+.about-purpose h2,
+.about-section-heading h2,
+.about-community h2 {
+    color: var(--about-navy);
+    letter-spacing: -0.045em;
+}
+
+.about-hero-copy h1 {
+    max-width: 540px;
+    margin: 0;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1.08;
+}
+
+.about-eyebrow {
+    margin: 0 0 0.7rem;
+    color: var(--about-navy);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.about-hero-copy > p:not(.about-eyebrow),
+.about-purpose > p,
+.about-community > div > p:last-child {
+    color: var(--about-muted);
+    font-size: 1.04rem;
+    line-height: 1.8;
+}
+
+.about-hero-copy > p:not(.about-eyebrow) {
+    max-width: 520px;
+    margin: 1.2rem 0 1.5rem;
+}
+
+.about-hero > img,
+.about-community > img {
+    display: block;
+    width: 100%;
+    height: 390px;
+    border-radius: 18px;
+    object-fit: cover;
+    box-shadow: 0 18px 42px rgba(11, 32, 88, 0.14);
+}
+
+.about-button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 8px;
+    background: var(--about-gold);
+    color: var(--about-navy);
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.about-button:hover {
+    background: #ffca45;
+    text-decoration: none;
+}
+
+.about-purpose {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+    gap: 2rem;
+    align-items: start;
+    padding: 2.1rem 0;
+    border-top: 1px solid #e1e5ef;
+    border-bottom: 1px solid #e1e5ef;
+}
+
+.about-purpose h2,
+.about-section-heading h2,
+.about-community h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+}
+
+.about-purpose > p {
+    margin: 0;
+}
+
+.about-steps {
+    padding: 3.5rem 0;
+}
+
+.about-section-heading {
+    margin-bottom: 1.4rem;
+}
+
+.about-step-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.about-step-grid article {
+    padding: 1.35rem;
+    border: 1px solid #e1e5ef;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 8px 22px rgba(11, 32, 88, 0.05);
+}
+
+.about-step-grid article > span {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff2c9;
+    color: var(--about-navy);
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+
+.about-step-grid h3,
+.about-focus h3 {
+    margin: 1rem 0 0.4rem;
+    color: var(--about-navy);
+    font-size: 1.05rem;
+}
+
+.about-step-grid p,
+.about-focus p {
+    margin: 0;
+    color: var(--about-muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+}
+
+.about-community {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    padding: 2rem;
+    border-radius: 16px;
+    background: #f4f6fb;
+}
+
+.about-community > img {
+    height: 320px;
+}
+
+.about-community > div > p:last-child {
+    margin-bottom: 0;
+}
+
+.about-focus {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding-top: 2rem;
+}
+
+.about-focus article {
+    overflow: hidden;
+    border: 1px solid #e1e5ef;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.about-focus img {
+    display: block;
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+}
+
+.about-focus article > div {
+    padding: 0 1rem 1.1rem;
+}
+
+.about-focus h3 {
+    margin-top: 0.85rem;
+}
+
+@media (max-width: 760px) {
+    .about-page {
+        width: min(100% - 1.5rem, 1120px);
+        padding-top: 1.6rem;
+    }
+
+    .about-hero,
+    .about-purpose,
+    .about-community {
+        grid-template-columns: 1fr;
+    }
+
+    .about-hero > img {
+        height: 290px;
+    }
+
+    .about-step-grid,
+    .about-focus {
+        grid-template-columns: 1fr;
+    }
+
+    .about-community {
+        padding: 1rem;
+    }
+
+    .about-community > img {
+        height: 260px;
+    }
+}
