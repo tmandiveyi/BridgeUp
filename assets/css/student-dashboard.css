@@ -585,3 +585,14 @@
 body {
     background: #f5f5fb;
 }
+.sd-layout { display: grid; grid-template-columns: 205px minmax(0, 1fr); gap: 24px; align-items: start; }
+.sd-sidebar { background: #0b2058; color: white; padding: 20px 12px; border-radius: 12px; margin-top: 24px; }
+.sd-sidebar strong { display: block; color: #f9b000; padding: 8px 12px 18px; }
+.sd-sidebar a { display: block; color: white; padding: 11px 12px; border-radius: 6px; margin: 4px 0; font-size: .9rem; }
+.sd-sidebar a:hover, .sd-sidebar .sd-current { background: #f9b000; color: #0b2058; text-decoration: none; }
+.sd-layout .sd-welcome { background: #fff1cc; color: #0b2058; padding: 26px; }
+.sd-layout .sd-welcome h1, .sd-layout .sd-welcome p { color: #0b2058; }
+.sd-layout .sd-eyebrow { color: #795300; }
+.sd-layout .sd-welcome-profile { color: #0b2058; background: #fff; }
+.sd-layout .sd-welcome-profile a, .sd-layout .sd-welcome-profile span { color: #0b2058; }
+@media (max-width: 800px) { .sd-layout { grid-template-columns: 1fr; gap: 0; } .sd-sidebar { display: flex; flex-wrap: wrap; align-items: center; } .sd-sidebar strong { width: 100%; } }

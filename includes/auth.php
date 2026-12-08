@@ -132,7 +132,7 @@ function photo_url(array $user): string
 
     if (is_string($photo) && $photo !== '') {
         return base_url(
-            'uploads/photos/' . rawurlencode(basename($photo))
+            'profile/photo.php?file=' . rawurlencode(basename($photo))
         );
     }
 

@@ -7,7 +7,7 @@
 </main>
 <footer class="site-footer">
     <div class="container footer-inner">
-        <span>&copy; <?= e(date('Y')) ?> BridgeUp &mdash; Ashesi University Web Technologies Project</span>
+        <span>&copy; <?= e(date('Y')) ?> BridgeUp. All rights reserved.</span>
         <span class="footer-tagline">Student skills. Community impact.</span>
     </div>
 </footer>

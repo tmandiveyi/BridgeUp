@@ -321,11 +321,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         } elseif (
             !is_uploaded_file($file['tmp_name'])
-            || $file['size'] > 2 * 1024 * 1024
+            || $file['size'] > 10 * 1024 * 1024
             || $file['size'] <= 0
         ) {
 
-            $errors[] = 'Your image must be smaller than 2 MB.';
+            $errors[] = 'Your image must be 10 MB or smaller.';
 
         } else {
 
@@ -349,18 +349,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = 'Only JPG, PNG and WEBP images are allowed.';
 
             } elseif (
-                $imageInfo[0] > 3000
-                || $imageInfo[1] > 3000
+                $imageInfo[0] > 8000
+                || $imageInfo[1] > 8000
+                || $imageInfo[0] * $imageInfo[1] > 24000000
             ) {
 
-                $errors[] = 'Image dimensions cannot exceed 3000 by 3000 pixels.';
+                $errors[] = 'Please choose an image under 24 megapixels and 8000 pixels per side.';
 
             } else {
 
                 $uploadDir = __DIR__ . '/../uploads/photos/';
 
-                // Keep the real image format so uploading works without the GD extension.
-                $extension = $allowedTypes[$mime];
+                $extension = 'jpg';
                 $newName = bin2hex(random_bytes(24)) . '.' . $extension;
 
                 $destination = $uploadDir . $newName;
@@ -373,8 +373,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 } else {
 
-                    // The MIME type and image dimensions were checked above.
-                    $saved = move_uploaded_file($file['tmp_name'], $destination);
+                    // Resize the photo before storing it.
+                    $saved = false;
+                    if (extension_loaded('gd')) {
+                        $source = match ($mime) {
+                            'image/jpeg' => @imagecreatefromjpeg($file['tmp_name']),
+                            'image/png' => @imagecreatefrompng($file['tmp_name']),
+                            'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($file['tmp_name']) : false
+                        };
+                        if ($source) {
+                            $scale = min(1, 1000 / max($imageInfo[0], $imageInfo[1]));
+                            $width = max(1, (int) round($imageInfo[0] * $scale));
+                            $height = max(1, (int) round($imageInfo[1] * $scale));
+                            $photo = imagecreatetruecolor($width, $height);
+                            imagefill($photo, 0, 0, imagecolorallocate($photo, 255, 255, 255));
+                            imagecopyresampled($photo, $source, 0, 0, 0, 0, $width, $height, $imageInfo[0], $imageInfo[1]);
+                            $saved = imagejpeg($photo, $destination, 85);
+                            imagedestroy($photo);
+                            imagedestroy($source);
+                        }
+                    }
 
                     if (!$saved) {
 
@@ -895,7 +913,7 @@ require __DIR__ . '/../includes/header.php';
                             >
 
                             <small>
-                                JPG, PNG or WEBP. Maximum 2 MB.
+                                JPG, PNG or WEBP. Maximum 10 MB.
                             </small>
 
                         </div>

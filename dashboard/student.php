@@ -130,6 +130,16 @@ $page_css = 'student-dashboard.css';
 require __DIR__ . '/../includes/header.php';
 ?>
 
+<div class="sd-layout">
+    <aside class="sd-sidebar" aria-label="Student navigation">
+        <strong>Student portal</strong>
+        <a class="sd-current" href="<?= e(base_url('dashboard/student.php')) ?>">Dashboard</a>
+        <a href="<?= e(base_url('tasks/index.php')) ?>">Find opportunities</a>
+        <a href="#applications">My applications</a>
+        <a href="<?= e(base_url('records/index.php')) ?>">Volunteer records</a>
+        <a href="<?= e(base_url('profile/view.php')) ?>">My profile</a>
+        <a href="<?= e(base_url('about.php')) ?>">About &amp; SDGs</a>
+    </aside>
 <div class="student-dashboard">
 
     <!-- Welcome section -->
@@ -536,4 +546,5 @@ require __DIR__ . '/../includes/header.php';
 
 </div>
 
+</div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
