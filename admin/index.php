@@ -18,7 +18,15 @@ require __DIR__ . '/../includes/header.php';
 ?>
 
 <section class="container" style="margin-top: 2rem;">
-    <h1>Admin Dashboard</h1>
+    
+    <!-- Header with Navigation Buttons -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+        <h1 style="margin: 0;">Admin Dashboard</h1>
+        <div>
+            <a href="users.php" class="btn btn-secondary">Manage All Users</a>
+            <a href="impact.php" class="btn btn-primary">View Platform Impact</a>
+        </div>
+    </div>
     
     <div class="card">
         <h2 class="card-title">Pending NGO Approvals</h2>
@@ -41,7 +49,6 @@ require __DIR__ . '/../includes/header.php';
                             <td><?= htmlspecialchars($ngo['email']) ?></td>
                             <td><span class="badge badge-assigned">Pending</span></td>
                             <td>
-                                <!-- These link to approve.php -->
                                 <a href="approve.php?id=<?= $ngo['id'] ?>&action=approve" class="btn btn-primary btn-sm">Approve</a>
                                 <a href="approve.php?id=<?= $ngo['id'] ?>&action=reject" class="btn btn-danger btn-sm">Reject</a>
                             </td>

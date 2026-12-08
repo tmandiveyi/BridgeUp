@@ -13,7 +13,6 @@ require __DIR__ . '/includes/header.php';
 
 <section class="card">
     <h1>About BridgeUp</h1>
-    <p class="todo-notice">TODO (owner: Nasir) &mdash; Expand project background and team bios.</p>
 
     <h2>Problem Statement</h2>
     <p>
