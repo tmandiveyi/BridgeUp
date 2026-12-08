@@ -16,8 +16,7 @@ require __DIR__ . '/includes/header.php';
 
     <h2>Problem Statement</h2>
     <p>
-        Small and medium NGOs in Ghana often need quick, specialized help &mdash; from data spreadsheets and flyers
-        to web updates and research &mdash; but lack the budget or bandwidth to manage long internships. At the same
+        Small and medium NGOs in Ghana often need quick, specialized help but lack the budget or bandwidth to manage long internships. At the same
         time, university students want practical, flexible ways to apply their classroom skills and build credible
         civic experience. BridgeUp bridges this gap through micro-volunteering tasks of 2 to 10 hours.
     </p>
