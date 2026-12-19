@@ -25,9 +25,9 @@ $skills = $skillListStmt->fetchAll();
 $conditions = $status === 'cancelled' ? [] : ["t.status <> 'cancelled'"];
 $params = [];
 if ($query !== '') {
-    $conditions[] = '(t.title LIKE :q_title OR t.description LIKE :q_description OR u.name LIKE :q_name OR np.org_name LIKE :q_org OR EXISTS (SELECT 1 FROM task_skills qts JOIN skills qs ON qs.id = qts.skill_id WHERE qts.task_id = t.id AND qs.name LIKE :q_skill))';
+    $conditions[] = '(t.title LIKE :q_title OR t.description LIKE :q_description OR u.name LIKE :q_name OR np.org_name LIKE :q_org OR np.location LIKE :q_loc OR EXISTS (SELECT 1 FROM task_skills qts JOIN skills qs ON qs.id = qts.skill_id WHERE qts.task_id = t.id AND qs.name LIKE :q_skill))';
     $like = '%' . $query . '%';
-    $params += [':q_title' => $like, ':q_description' => $like, ':q_name' => $like, ':q_org' => $like, ':q_skill' => $like];
+    $params += [':q_title' => $like, ':q_description' => $like, ':q_name' => $like, ':q_org' => $like, ':q_loc' => $like, ':q_skill' => $like];
 }
 if ($skillId > 0) {
     $conditions[] = 'EXISTS (SELECT 1 FROM task_skills fts WHERE fts.task_id = t.id AND fts.skill_id = :skill_id)';

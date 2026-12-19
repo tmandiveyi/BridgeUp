@@ -1,29 +1,36 @@
 <?php
 /**
- * Withdraw a pending application (POST-only, student only).
+ * Lets a student pull back an application while it is still pending.
  */
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/auth.php';
 
-require_role('student');
+$user = require_role('student');
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_check();
-    // TODO (Serge): Verify student owns application and set status to 'withdrawn'.
-    flash('info', 'Withdraw application handler stub called.');
-    redirect('dashboard/student.php');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Method not allowed.');
 }
 
-$page_title = 'Withdraw Application';
-require __DIR__ . '/../includes/header.php';
-?>
+csrf_check();
 
-<section class="card">
-    <h1>Withdraw Application</h1>
-    <p class="todo-notice">TODO (owner: Serge)</p>
-    <p class="muted">POST-only endpoint for withdrawing a pending task application.</p>
-</section>
+$applicationId = filter_input(INPUT_POST, 'application_id', FILTER_VALIDATE_INT);
+if (!$applicationId) {
+    http_response_code(400);
+    exit('Invalid application.');
+}
 
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+// student_id in the WHERE means nobody can withdraw someone else's application.
+$stmt = db()->prepare("UPDATE applications SET status = 'withdrawn' WHERE id = ? AND student_id = ? AND status = 'pending'");
+$stmt->execute([$applicationId, (int) $user['id']]);
+
+if ($stmt->rowCount() === 1) {
+    flash('success', 'Your application has been withdrawn.');
+} else {
+    flash('error', 'Only your own pending applications can be withdrawn.');
+}
+
+redirect('dashboard/student.php#applications');

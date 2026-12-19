@@ -4,8 +4,20 @@
  * Returns one shared PDO connection configured for UTF-8 and prepared statements.
  */
 
+// Start the session with safer cookie settings before anything else touches it.
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    session_start([
+        'use_strict_mode' => 1,
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'Lax',
+        'cookie_secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    ]);
+}
+
+if (!headers_sent()) {
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
 }
 
 /**

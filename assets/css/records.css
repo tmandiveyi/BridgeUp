@@ -1,1 +1,139 @@
-/* Module stylesheet placeholder for records/ pages (owner: Serge). */
+/* Volunteer records list and certificate */
+
+.record-totals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.record-totals div {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+}
+
+.record-totals strong {
+    display: block;
+    font-size: 2rem;
+    color: var(--color-primary);
+}
+
+.record-totals span {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.record-list {
+    display: grid;
+    gap: 12px;
+}
+
+.record-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-accent);
+    border-radius: 10px;
+    padding: 18px 20px;
+}
+
+.record-row h2 {
+    font-size: 1.1rem;
+    margin: 0 0 4px;
+}
+
+.record-quote {
+    font-style: italic;
+    color: var(--color-muted);
+}
+
+.record-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.record-side strong {
+    font-size: 1.3rem;
+    color: var(--color-primary);
+}
+
+.record-lookup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.record-lookup label {
+    font-weight: 700;
+}
+
+.record-lookup input {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-family: ui-monospace, Consolas, monospace;
+}
+
+.certificate {
+    background: #fff;
+    border: 2px solid var(--color-primary);
+    outline: 6px solid #fff3cc;
+    border-radius: 6px;
+    padding: 40px 32px;
+    text-align: center;
+}
+
+.certificate h1 {
+    font-size: 2.2rem;
+    margin: 8px 0 0;
+    color: var(--color-primary);
+}
+
+.certificate h2 {
+    margin: 4px 0 0;
+}
+
+.certificate .cert-line {
+    margin: 22px 0 4px;
+}
+
+.certificate blockquote {
+    margin: 24px auto 0;
+    max-width: 480px;
+    color: var(--color-muted);
+    font-style: italic;
+}
+
+.cert-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 32px 0 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+    .record-totals { grid-template-columns: 1fr; }
+    .record-row { flex-direction: column; }
+    .record-side { align-items: flex-start; }
+}
+
+@media print {
+    .site-header, .site-footer, .record-lookup, .no-print { display: none !important; }
+    .certificate { border-width: 2px; }
+}

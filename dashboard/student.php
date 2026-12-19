@@ -320,6 +320,13 @@ require __DIR__ . '/../includes/header.php';
                                        )) ?>">
                                         View task
                                     </a>
+                                    <?php if ($application['status'] === 'pending'): ?>
+                                        <form method="post" action="<?= e(base_url('applications/withdraw.php')) ?>" style="display:inline">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="application_id" value="<?= (int) $application['id'] ?>">
+                                            <button type="submit" class="sd-text-link" style="background:none;border:0;cursor:pointer;padding:0 0 0 8px">Withdraw</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

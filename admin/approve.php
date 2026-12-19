@@ -1,6 +1,6 @@
 <?php
 /**
- * Approve or reject a pending NGO account (POST-only, admin only).
+ * Approve or reject an NGO account. POST only, admins only.
  */
 
 require_once __DIR__ . '/../includes/db.php';
@@ -9,21 +9,32 @@ require_once __DIR__ . '/../includes/auth.php';
 
 require_role('admin');
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_check();
-    // TODO (Nasir): Validate NGO user_id and decision ('active' or 'rejected'), update users.status.
-    flash('info', 'NGO approval handler stub called.');
-    redirect('admin/index.php');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Method not allowed.');
 }
 
-$page_title = 'Approve NGO';
-require __DIR__ . '/../includes/header.php';
-?>
+csrf_check();
 
-<section class="card">
-    <h1>Approve NGO</h1>
-    <p class="todo-notice">TODO (owner: Nasir)</p>
-    <p class="muted">POST-only endpoint for approving or rejecting pending NGO accounts.</p>
-</section>
+$userId = filter_input(INPUT_POST, 'user_id', FILTER_VALIDATE_INT);
+$decision = $_POST['decision'] ?? '';
+$back = ($_POST['back'] ?? '') === 'users' ? 'admin/users.php' : 'admin/index.php';
 
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+$statuses = ['approve' => 'active', 'reject' => 'rejected'];
+if (!$userId || !isset($statuses[$decision])) {
+    flash('error', 'Invalid request.');
+    redirect($back);
+}
+
+// role = 'ngo' keeps this from touching student or admin accounts.
+$stmt = db()->prepare("UPDATE users SET status = ? WHERE id = ? AND role = 'ngo'");
+$stmt->execute([$statuses[$decision], $userId]);
+
+if ($stmt->rowCount() === 1) {
+    flash('success', $decision === 'approve' ? 'NGO approved. They can now post tasks.' : 'NGO account rejected.');
+} else {
+    flash('warning', 'Nothing changed. The account may already have that status.');
+}
+
+redirect($back);

@@ -60,8 +60,7 @@ function require_role(string $role): array
     $user = require_login();
 
     if ($user['role'] !== $role) {
-        http_response_code(403);
-        exit('Access denied. You do not have permission to access this page.');
+        abort_403();
     }
 
     return $user;

@@ -29,6 +29,9 @@ $viewer = current_user();
 $skills = [];
 $comments = [];
 $application = false;
+$deliverables = [];
+$canSeeWork = false;
+$recordCode = false;
 $isOwner = $task
     && $viewer
     && $viewer['role'] === 'ngo'
@@ -69,10 +72,32 @@ if ($task) {
         ]);
         $application = $applicationStmt->fetchColumn();
     }
+
+    // Deliverables are private to the NGO, the assigned student and admins.
+    $canSeeWork = $viewer && (
+        $isOwner
+        || $viewer['role'] === 'admin'
+        || (int) $viewer['id'] === (int) $task['assigned_student_id']
+    );
+    if ($canSeeWork) {
+        $workStmt = $pdo->prepare(
+            'SELECT d.id, d.original_name, d.note, d.uploaded_at, u.name
+             FROM deliverables d JOIN users u ON u.id = d.student_id
+             WHERE d.task_id = :id ORDER BY d.uploaded_at DESC, d.id DESC'
+        );
+        $workStmt->execute([':id' => $task['id']]);
+        $deliverables = $workStmt->fetchAll();
+    }
+
+    if ($task['status'] === 'completed') {
+        $recStmt = $pdo->prepare('SELECT record_code FROM volunteer_records WHERE task_id = :id');
+        $recStmt->execute([':id' => $task['id']]);
+        $recordCode = $recStmt->fetchColumn();
+    }
 }
 
 $page_title = $task ? $task['title'] : 'Task not found';
-$page_css = 'tasks.css';
+$page_css = ['tasks.css', 'dashboard.css'];
 require __DIR__ . '/../includes/header.php';
 
 $statusLabel = $task ? ucfirst($task['status']) : '';
@@ -131,6 +156,25 @@ $location = $task ? ($task['location'] ?: 'Location not specified') : '';
                         <span class="muted">No skills listed.</span>
                     <?php endif; ?>
                 </div>
+
+                <?php if ($canSeeWork): ?>
+                    <h2>Submitted work</h2>
+                    <?php if (!$deliverables): ?>
+                        <p class="muted">Nothing uploaded yet.</p>
+                    <?php else: ?>
+                        <ul class="file-list">
+                            <?php foreach ($deliverables as $d): ?>
+                                <li>
+                                    <span>
+                                        <a href="<?= e(base_url('deliverables/download.php?id=' . (int) $d['id'])) ?>"><?= e($d['original_name']) ?></a>
+                                        <?php if ($d['note']): ?><br><small><?= e($d['note']) ?></small><?php endif; ?>
+                                    </span>
+                                    <small class="muted"><?= e($d['name']) ?>, <?= e(date('j M Y', strtotime($d['uploaded_at']))) ?></small>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                <?php endif; ?>
 
                 <section class="comments" aria-labelledby="comments-heading">
                     <h2 id="comments-heading">Questions &amp; comments <span><?= e((string) count($comments)) ?></span></h2>
@@ -195,14 +239,19 @@ $location = $task ? ($task['location'] ?: 'Location not specified') : '';
                     <p>A focused task with a clear deliverable and verified impact.</p>
 
                     <?php if ($isOwner && $task['status'] === 'submitted'): ?>
-                        <form method="post" action="<?= e(base_url('tasks/complete.php')) ?>">
+                        <form class="review-box" method="post" action="<?= e(base_url('tasks/complete.php')) ?>">
                             <?= csrf_field() ?>
                             <input type="hidden" name="task_id" value="<?= e((string) $task['id']) ?>">
-                            <button class="btn btn-gold" type="submit">Mark complete →</button>
+                            <label for="ngo-note">Note for the student's record (optional)</label>
+                            <textarea id="ngo-note" name="ngo_note" rows="3" maxlength="1000"></textarea>
+                            <button class="btn btn-gold" type="submit" name="action" value="complete">Mark complete →</button>
+                            <button class="btn btn-outline" type="submit" name="action" value="revise">Ask for changes</button>
                         </form>
+                    <?php elseif ($task['status'] === 'completed' && $recordCode && $canSeeWork): ?>
+                        <a class="btn btn-gold" href="<?= e(base_url('records/view.php?code=' . rawurlencode($recordCode))) ?>">View volunteer record →</a>
                     <?php elseif ($isOwner && in_array($task['status'], ['open', 'assigned'], true)): ?>
                         <a class="btn btn-gold" href="<?= e(base_url('applications/manage.php?task_id=' . (int) $task['id'])) ?>">View applicants →</a>
-                    <?php elseif ($viewer && $viewer['role'] === 'student' && $task['status'] === 'assigned' && (int) $task['assigned_student_id'] === (int) $viewer['id']): ?>
+                    <?php elseif ($viewer && $viewer['role'] === 'student' && in_array($task['status'], ['assigned', 'submitted'], true) && (int) $task['assigned_student_id'] === (int) $viewer['id']): ?>
                         <a class="btn btn-gold" href="<?= e(base_url('deliverables/upload.php?task_id=' . (int) $task['id'])) ?>">Upload work →</a>
                     <?php elseif ($viewer && $viewer['role'] === 'student' && $application): ?>
                         <button class="btn btn-gold" type="button" disabled><?= e($application === 'pending' ? 'Applied' : ucfirst((string) $application)) ?></button>

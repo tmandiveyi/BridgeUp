@@ -3,6 +3,13 @@
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/metrics.php';
+
+try {
+    $metrics = impact_metrics(db());
+} catch (Throwable $ex) {
+    $metrics = null;
+}
 
 $page_title = 'About BridgeUp';
 $page_css = 'about.css';
@@ -60,6 +67,51 @@ require __DIR__ . '/includes/header.php';
             <p>BridgeUp supports the spirit of UN Sustainable Development Goal 17 by helping universities and community organisations share skills and resources. The projects also support learning, decent work and local development.</p>
         </div>
     </section>
+
+    <section class="about-sdgs" aria-labelledby="sdg-title">
+        <div class="about-section-heading">
+            <p class="about-eyebrow">The goals we work towards</p>
+            <h2 id="sdg-title">Our Sustainable Development Goals</h2>
+        </div>
+        <div class="sdg-grid">
+            <article class="sdg sdg-17">
+                <span>SDG 17</span>
+                <h3>Partnerships for the Goals</h3>
+                <p>Our main goal. Target 17.17 asks for effective partnerships between public, private and civil society groups. BridgeUp links universities and small NGOs so skills flow to where they are needed.</p>
+            </article>
+            <article class="sdg sdg-1">
+                <span>SDG 1</span>
+                <h3>No Poverty</h3>
+                <p>Many of the NGOs posting tasks work with low-income communities. Free skilled help lets more of their small budgets go to the people they serve.</p>
+            </article>
+            <article class="sdg sdg-4">
+                <span>SDG 4</span>
+                <h3>Quality Education</h3>
+                <p>Target 4.4: more young people with relevant skills for work. Students practise real skills on real briefs, not classroom exercises.</p>
+            </article>
+            <article class="sdg sdg-8">
+                <span>SDG 8</span>
+                <h3>Decent Work and Economic Growth</h3>
+                <p>Target 8.6: fewer young people out of work, education or training. Every completed task gives a student a verified record to show employers.</p>
+            </article>
+        </div>
+    </section>
+
+    <?php if ($metrics): ?>
+    <section class="about-metrics" aria-labelledby="metrics-title">
+        <div class="about-section-heading">
+            <p class="about-eyebrow">How we measure impact</p>
+            <h2 id="metrics-title">BridgeUp so far</h2>
+        </div>
+        <div class="metric-grid">
+            <div><strong><?= (int) $metrics['tasks_completed'] ?> / <?= (int) $metrics['tasks_posted'] ?></strong><span>tasks completed / posted</span></div>
+            <div><strong><?= (int) $metrics['hours'] ?></strong><span>volunteer hours delivered</span></div>
+            <div><strong><?= (int) $metrics['ngos'] ?></strong><span>NGOs signed up</span></div>
+            <div><strong><?= (int) $metrics['students'] ?></strong><span>students signed up</span></div>
+            <div><strong><?= (int) $metrics['returning_ngos'] ?></strong><span>NGOs that came back for a second task</span></div>
+        </div>
+    </section>
+    <?php endif; ?>
 
     <section class="about-focus" aria-label="The kind of impact BridgeUp supports">
         <article>
