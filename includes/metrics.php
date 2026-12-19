@@ -8,7 +8,7 @@ function impact_metrics(PDO $pdo): array
 {
     $m = $pdo->query(
         "SELECT
-            (SELECT COUNT(*) FROM tasks WHERE status <> 'cancelled') AS tasks_posted,
+            (SELECT COUNT(*) FROM tasks t JOIN users u ON u.id = t.ngo_id AND u.status = 'active' WHERE t.status <> 'cancelled') AS tasks_posted,
             (SELECT COUNT(*) FROM tasks WHERE status = 'completed') AS tasks_completed,
             (SELECT COALESCE(SUM(hours), 0) FROM volunteer_records) AS hours,
             (SELECT COUNT(*) FROM users WHERE role = 'ngo' AND status = 'active') AS ngos,

@@ -21,11 +21,20 @@ if ($taskId > 0) {
     $task = $stmt->fetch();
 }
 
+$viewer = current_user();
+
+// Hide tasks of unapproved NGOs from everyone except that NGO and admins.
+if ($task && $task['ngo_status'] !== 'active') {
+    $canPeek = $viewer && ($viewer['role'] === 'admin' || (int) $viewer['id'] === (int) $task['ngo_id']);
+    if (!$canPeek) {
+        $task = null;
+    }
+}
+
 if (!$task) {
     http_response_code(404);
 }
 
-$viewer = current_user();
 $skills = [];
 $comments = [];
 $application = false;

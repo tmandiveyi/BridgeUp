@@ -12,7 +12,7 @@ PHP 8 (PDO), MySQL / MariaDB, HTML, CSS and plain JavaScript. Runs on XAMPP.
 2. Copy `config/config.sample.php` to `config/config.php`. Set `base_url` to the folder path, e.g. `/webtech_final/BridgeUp`.
 3. Start Apache and MySQL in XAMPP.
 4. In phpMyAdmin, import `sql/schema.sql`, then `sql/seed.sql`. Re-importing `seed.sql` resets the demo data.
-5. Copy the files in `sql/sample_deliverables/` into `uploads/deliverables/` so the demo downloads work.
+5. Copy `sql/sample_deliverables/*` into `uploads/deliverables/` and `sql/sample_photos/*` into `uploads/photos/` so demo downloads and profile pictures work.
 6. Open http://localhost/webtech_final/BridgeUp/ and log in with an account from `docs/test-accounts.md` (password `Test1234!`).
 
 ## Folders

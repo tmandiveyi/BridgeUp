@@ -32,7 +32,7 @@ if (!$queryTaskId || !$postedTaskId || $queryTaskId !== $postedTaskId) {
 $message = trim((string) ($_POST['message'] ?? ''));
 $pdo = db();
 
-$taskStmt = $pdo->prepare('SELECT id, status FROM tasks WHERE id = :id');
+$taskStmt = $pdo->prepare("SELECT t.id, t.status FROM tasks t JOIN users u ON u.id = t.ngo_id AND u.status = 'active' WHERE t.id = :id");
 $taskStmt->execute([':id' => $queryTaskId]);
 $task = $taskStmt->fetch();
 

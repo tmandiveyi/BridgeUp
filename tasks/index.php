@@ -22,7 +22,8 @@ $skills = $skillListStmt->fetchAll();
 
 // Build the WHERE clause only from filters the visitor supplied.
 // Search words and filter values stay in bound parameters below.
-$conditions = $status === 'cancelled' ? [] : ["t.status <> 'cancelled'"];
+// Tasks from NGOs that are not approved (yet) stay hidden.
+$conditions = $status === 'cancelled' ? ["u.status = 'active'"] : ["u.status = 'active'", "t.status <> 'cancelled'"];
 $params = [];
 if ($query !== '') {
     $conditions[] = '(t.title LIKE :q_title OR t.description LIKE :q_description OR u.name LIKE :q_name OR np.org_name LIKE :q_org OR np.location LIKE :q_loc OR EXISTS (SELECT 1 FROM task_skills qts JOIN skills qs ON qs.id = qts.skill_id WHERE qts.task_id = t.id AND qs.name LIKE :q_skill))';

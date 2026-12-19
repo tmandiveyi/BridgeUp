@@ -34,7 +34,7 @@ try {
          FROM tasks t
          JOIN users u ON u.id = t.ngo_id
          LEFT JOIN ngo_profiles np ON np.user_id = u.id
-         WHERE t.status = 'open'
+         WHERE t.status = 'open' AND u.status = 'active'
          ORDER BY t.created_at DESC, t.id DESC
          LIMIT 1"
     );
