@@ -11,14 +11,14 @@ require_role('admin');
 
 $roles = ['student', 'ngo', 'admin'];
 $statuses = ['active', 'pending', 'rejected'];
-$role = in_array($_GET['role'] ?? '', $roles, true) ? $_GET['role'] : '';
+$roleFilter = in_array($_GET['role'] ?? '', $roles, true) ? $_GET['role'] : '';
 $status = in_array($_GET['status'] ?? '', $statuses, true) ? $_GET['status'] : '';
 
 $where = [];
 $params = [];
-if ($role !== '') {
+if ($roleFilter !== '') {
     $where[] = 'u.role = ?';
-    $params[] = $role;
+    $params[] = $roleFilter;
 }
 if ($status !== '') {
     $where[] = 'u.status = ?';
@@ -56,7 +56,7 @@ require __DIR__ . '/../includes/header.php';
         <select name="role" aria-label="Role">
             <option value="">All roles</option>
             <?php foreach ($roles as $r): ?>
-                <option value="<?= e($r) ?>"<?= $role === $r ? ' selected' : '' ?>><?= e(strtoupper($r) === 'NGO' ? 'NGO' : ucfirst($r)) ?></option>
+                <option value="<?= e($r) ?>"<?= $roleFilter === $r ? ' selected' : '' ?>><?= e(strtoupper($r) === 'NGO' ? 'NGO' : ucfirst($r)) ?></option>
             <?php endforeach; ?>
         </select>
         <select name="status" aria-label="Status">

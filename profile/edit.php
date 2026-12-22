@@ -394,6 +394,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
+                    // Without GD (not enabled in every PHP install) keep the checked file as it is.
+                    if (!$saved && !extension_loaded('gd')) {
+                        $newName = bin2hex(random_bytes(24)) . '.' . $allowedTypes[$mime];
+                        $destination = $uploadDir . $newName;
+                        $saved = move_uploaded_file($file['tmp_name'], $destination);
+                    }
+
                     if (!$saved) {
 
                         $errors[] = 'Unable to save your profile photo.';

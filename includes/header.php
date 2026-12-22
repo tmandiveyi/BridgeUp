@@ -8,7 +8,7 @@
 
 $user = current_user();
 $role = $user['role'] ?? null;
-$title = isset($page_title) && $page_title !== '' ? $page_title . ' - BridgeUp' : 'BridgeUp';
+$documentTitle = isset($page_title) && $page_title !== '' ? $page_title . ' - BridgeUp' : 'BridgeUp';
 
 $extraCss = [];
 if (!empty($page_css)) {
@@ -20,7 +20,7 @@ if (!empty($page_css)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($title) ?></title>
+    <title><?= e($documentTitle) ?></title>
     <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>">
     <?php foreach ($extraCss as $cssFile): ?>
         <link rel="stylesheet" href="<?= e(base_url('assets/css/' . ltrim((string) $cssFile, '/'))) ?>">
